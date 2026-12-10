@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Last Thought — Interactive 3D Claymation Short Film</title>
+    <meta
+      name="description"
+      content="The Last Thought is an interactive 3D WebGL claymation short film following a single sphere of clay across eight transformations — Thought, Dreams, Learning, Time, Love, Ambition, Impermanence — into a star."
+    />
+    <meta
+      name="keywords"
+      content="The Last Thought, claymation short film, Three.js interactive film, WebGL morphing, procedural clay shader, Web Audio ambient score, 3D storytelling"
+    />
+    <meta name="author" content="The Last Thought Interactive Studio" />
+    <meta property="og:type" content="video.movie" />
+    <meta property="og:title" content="The Last Thought — Interactive 3D Claymation Short Film" />
+    <meta
+      property="og:description"
+      content="A single sphere of clay. Eight transformations. One mark left upon the universe. Experience this real-time 3D claymation short film in your browser."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="The Last Thought — Interactive 3D Claymation Short Film" />
+    <meta
+      name="twitter:description"
+      content="Watch and interact with a real-time 3D claymation short film powered by Three.js, custom GLSL clay shaders, 18,000 morph particles, and procedural Web Audio."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": ["Movie", "CreativeWork"],
+            "name": "The Last Thought",
+            "alternateName": "The Last Thought (Interactive 3D Claymation Short Film)",
+            "description": "An interactive 3D WebGL claymation short film beginning with a single ball of clay floating in darkness and transforming across human thought, childhood dreams, learning, time, love, ambition, impermanence, and starlight.",
+            "genre": ["Animation", "Claymation", "Interactive Cinema", "Experimental"],
+            "duration": "PT1M36S",
+            "inLanguage": "en",
+            "keywords": "claymation, short film, interactive 3D, WebGL, Three.js, procedural clay shader",
+            "abstract": "Life constantly changes shape, but every experience leaves a mark on the universe."
+          },
+          {
+            "@type": "WebPage",
+            "name": "The Last Thought — Interactive 3D Claymation Short Film",
+            "description": "Real-time browser-based interactive 3D claymation experience with AI Film Companion, Director's Studio, Sculpt Brush, Morph Blender, and Film Atlas telemetry."
+          }
+        ]
+      }
+    </script>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='35%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23ffe6a3'/%3E%3Cstop offset='60%25' stop-color='%23e87444'/%3E%3Cstop offset='100%25' stop-color='%233b1e5e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="webgl-container" aria-hidden="true"></div>
+
+    <!-- Subtle Cinematic Letterbox & Vignette -->
+    <div class="vignette-overlay" aria-hidden="true"></div>
+    <div class="film-grain" aria-hidden="true"></div>
+    <div class="letterbox-bar letterbox-top" aria-hidden="true"></div>
+    <div class="letterbox-bar letterbox-bottom" aria-hidden="true"></div>
+
+    <!-- Opening Curtain / Title Screen -->
+    <section id="title-curtain" class="title-curtain" aria-label="Film Introduction">
+      <div class="curtain-content">
+        <p class="curtain-kicker">AN INTERACTIVE 3D CLAYMATION SHORT FILM</p>
+        <h1 class="curtain-title">The Last Thought</h1>
+        <p class="curtain-subtitle">
+          A single sphere of clay. Eight transformations. One mark left upon the universe.
+        </p>
+        <div class="curtain-actions">
+          <button id="btn-start-sound" class="btn-primary" type="button">
+            <span class="btn-icon">&#9654;</span>
+            <span>Watch Film (With Score)</span>
+          </button>
+          <button id="btn-start-silent" class="btn-secondary" type="button">
+            Watch Silent
+          </button>
+        </div>
+        <p class="curtain-hint">
+          Touch clay to ripple &bull; Drag to orbit &bull; Scroll or &larr;/&rarr; for chapters &bull; A for AI Guide &bull; S for Scenes &bull; D for Studio
+        </p>
+      </div>
+    </section>
+
+    <!-- Top Minimalist HUD -->
+    <header id="top-hud" class="top-hud is-hidden">
+      <div class="brand-mark">
+        <span class="brand-dot"></span>
+        <span class="brand-title">THE LAST THOUGHT</span>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btn-ai" class="hud-pill hud-pill-ai" type="button" title="Open AI Film Companion (A)">
+          <span>&#10024;</span>
+          <span class="pill-text">Ask AI</span>
+        </button>
+        <button id="btn-storyboard" class="hud-pill" type="button" title="Open Scene Storyboard (S)">
+          <span>&#9638;</span>
+          <span class="pill-text">Scenes</span>
+        </button>
+        <button id="btn-atlas" class="hud-pill" type="button" title="Open Film Atlas, Telemetry & Script Data (I)">
+          <span>&#9776;</span>
+          <span class="pill-text">Atlas</span>
+        </button>
+        <button id="btn-studio" class="hud-pill" type="button" title="Open Director's Studio (D)">
+          <span>&#9881;</span>
+          <span class="pill-text">Studio</span>
+        </button>
+        <span id="rec-badge" class="rec-badge is-hidden" aria-live="polite">
+          <span class="rec-dot"></span>
+          <span id="rec-timer">REC 00:00</span>
+        </span>
+        <button id="btn-snapshot" class="hud-pill" type="button" title="Capture Frame PNG (P)">
+          <span>&#128247;</span>
+          <span class="pill-text">Capture</span>
+        </button>
+        <button id="btn-cadence" class="hud-pill" type="button" title="Cycle Claymation Frame Cadence">
+          <span class="pill-label">Clay:</span>
+          <span id="cadence-value">15 FPS</span>
+        </button>
+        <button id="btn-audio" class="hud-pill" type="button" title="Toggle Procedural Score (M)">
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="audio-label">Score On</span>
+        </button>
+        <button id="btn-subtitles" class="hud-pill is-active" type="button" title="Toggle Narration Subtitles (C)">
+          <span>CC</span>
+        </button>
+        <button id="btn-clean-view" class="hud-pill" type="button" title="Toggle Pure Cinema Mode / Hide UI (V)">
+          <span>&#128065;</span>
+        </button>
+        <button id="btn-fullscreen" class="hud-pill" type="button" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">
+          <span>&#x26F6;</span>
+        </button>
+        <button id="btn-help" class="hud-pill" type="button" title="Keyboard & Touch Shortcuts (?)" aria-label="Shortcuts">
+          <span>?</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Side AI Companion Panel -->
+    <aside id="ai-panel" class="ai-panel is-hidden" aria-label="AI Film Companion">
+      <div class="panel-header">
+        <div class="ai-title-wrap">
+          <h3>AI Film Guide</h3>
+          <span id="ai-mode-badge" class="ai-mode-badge">Local AI</span>
+        </div>
+        <div class="ai-header-actions">
+          <button id="btn-ai-settings" class="panel-close" type="button" title="Optional Live Gemini API Settings">&#9881;</button>
+          <button id="btn-ai-clear" class="panel-close" type="button" title="Clear Chat">&#8635;</button>
+          <button id="btn-close-ai" class="panel-close" type="button" aria-label="Close AI Panel">&times;</button>
+        </div>
+      </div>
+
+      <div id="ai-context-bar" class="ai-context-bar">
+        <span class="ai-ctx-dot"></span>
+        <span id="ai-context-text">Watching: OPENING SHOT &mdash; The Sphere in the Void</span>
+      </div>
+
+      <div id="ai-settings-box" class="ai-settings-box is-hidden">
+        <label class="studio-label" for="input-gemini-key">Optional Gemini API Key (BYO Key)</label>
+        <div class="ai-key-row">
+          <input id="input-gemini-key" type="password" placeholder="Paste Gemini API key (optional)" autocomplete="off" />
+          <button id="btn-save-key" type="button" class="seg-btn is-active">Save</button>
+        </div>
+        <label class="toggle-item">
+          <input id="chk-external-llm" type="checkbox" />
+          <span>Use Live Gemini API when key is set</span>
+        </label>
+        <p class="ai-settings-note">
+          Built-in Local Film AI always works offline with full scene, shader, audio &amp; command support.
+        </p>
+      </div>
+
+      <div id="ai-messages" class="ai-messages" role="log" aria-live="polite"></div>
+
+      <div id="ai-suggestions" class="ai-suggestions">
+        <button type="button" class="ai-chip" data-q="What does this scene symbolize?">This scene&rsquo;s meaning</button>
+        <button type="button" class="ai-chip" data-q="Explain all 9 scenes">All 9 scenes</button>
+        <button type="button" class="ai-chip" data-q="How does the clay shader work?">Clay shader</button>
+        <button type="button" class="ai-chip" data-q="How is the music made?">Procedural audio</button>
+        <button type="button" class="ai-chip" data-q="Take me to Scene 5: Love">Go to Love</button>
+        <button type="button" class="ai-chip" data-q="What is the ending message?">Ending message</button>
+      </div>
+
+      <form id="ai-form" class="ai-input-row">
+        <input
+          id="ai-input"
+          type="text"
+          placeholder="Ask about a scene, shader, or command..."
+          autocomplete="off"
+        />
+        <button id="btn-ai-send" type="submit" class="btn-ai-send" aria-label="Ask AI">Send</button>
+      </form>
+    </aside>
+
+    <!-- Director's Studio Panel (Multi-Tab: Director | Sculpt & Morph | Optics & Rec) -->
+    <aside id="studio-panel" class="studio-panel is-hidden" aria-label="Director's Studio Controls">
+      <div class="panel-header">
+        <h3>Director&rsquo;s Studio</h3>
+        <button id="btn-close-studio" class="panel-close" type="button" aria-label="Close Studio">&times;</button>
+      </div>
+
+      <div id="studio-tabs" class="studio-tabs" role="tablist">
+        <button type="button" class="tab-btn is-active" data-tab="director">Director</button>
+        <button type="button" class="tab-btn" data-tab="sculpt">Sculpt &amp; Morph</button>
+        <button type="button" class="tab-btn" data-tab="optics">Optics &amp; Rec</button>
+      </div>
+
+      <!-- TAB 1: DIRECTOR -->
+      <div class="studio-tab-body" data-tab-panel="director">
+        <div class="studio-section">
+          <label class="studio-label">Clay Material Palette</label>
+          <div id="theme-swatches" class="theme-swatches"></div>
+        </div>
+
+        <div class="studio-section">
+          <label class="studio-label">Playback Speed</label>
+          <div id="speed-buttons" class="segmented-row">
+            <button type="button" class="seg-btn" data-speed="0.5">0.5&times;</button>
+            <button type="button" class="seg-btn is-active" data-speed="1">1&times;</button>
+            <button type="button" class="seg-btn" data-speed="1.5">1.5&times;</button>
+            <button type="button" class="seg-btn" data-speed="2">2&times;</button>
+          </div>
+        </div>
+
+        <div class="studio-section">
+          <div class="slider-row">
+            <label class="studio-label" for="slider-volume">Score Volume</label>
+            <span id="volume-val" class="slider-val">45%</span>
+          </div>
+          <input id="slider-volume" type="range" min="0" max="1" step="0.05" value="0.45" />
+        </div>
+
+        <div class="studio-section">
+          <label class="studio-label">Caption Voice</label>
+          <div id="caption-mode-buttons" class="segmented-row tri-row">
+            <button type="button" class="seg-btn is-active" data-caption="poetic">Poetic</button>
+            <button type="button" class="seg-btn" data-caption="commentary">Director</button>
+            <button type="button" class="seg-btn" data-caption="haiku">Haiku</button>
+          </div>
+        </div>
+
+        <div class="studio-section">
+          <label class="studio-label">Play Live Score Chimes</label>
+          <div id="harmonic-pad" class="harmonic-pad">
+            <button type="button" class="seg-btn" data-note="0">Root</button>
+            <button type="button" class="seg-btn" data-note="1">3rd</button>
+            <button type="button" class="seg-btn" data-note="2">5th</button>
+            <button type="button" class="seg-btn" data-note="3">7th</button>
+            <button type="button" class="seg-btn" data-note="4">8va</button>
+          </div>
+        </div>
+
+        <div class="studio-toggles">
+          <label class="toggle-item">
+            <input id="chk-volumetric" type="checkbox" checked />
+            <span>Volumetric Light Shaft</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-shadows" type="checkbox" checked />
+            <span>Soft Studio Shadows</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-turntable" type="checkbox" />
+            <span>Sculptor&rsquo;s Clay Turntable</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-autoorbit" type="checkbox" />
+            <span>Gentle Auto-Orbit</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-narration" type="checkbox" />
+            <span>Voice Narration (Speech)</span>
+          </label>
+        </div>
+
+        <button id="btn-reset-camera" class="btn-secondary full-width" type="button">
+          Reset Camera Angle
+        </button>
+      </div>
+
+      <!-- TAB 2: SCULPT & MORPH LAB -->
+      <div class="studio-tab-body is-hidden" data-tab-panel="sculpt">
+        <div class="studio-section">
+          <label class="studio-label">Interactive Clay Sculpt Brush</label>
+          <div id="sculpt-mode-buttons" class="segmented-row tri-row">
+            <button type="button" class="seg-btn is-active" data-sculpt="off">Off</button>
+            <button type="button" class="seg-btn" data-sculpt="push">Push Out</button>
+            <button type="button" class="seg-btn" data-sculpt="pinch">Pinch In</button>
+          </div>
+        </div>
+
+        <div class="studio-section">
+          <div class="slider-row">
+            <label class="studio-label" for="slider-roughness">Clay Roughness</label>
+            <span id="roughness-val" class="slider-val">0.78</span>
+          </div>
+          <input id="slider-roughness" type="range" min="0.2" max="0.98" step="0.02" value="0.78" />
+        </div>
+
+        <div class="studio-section">
+          <div class="slider-row">
+            <label class="studio-label" for="slider-bump">Fingerprint Bump</label>
+            <span id="bump-val" class="slider-val">0.034</span>
+          </div>
+          <input id="slider-bump" type="range" min="0" max="0.09" step="0.004" value="0.034" />
+        </div>
+
+        <div class="studio-section">
+          <label class="toggle-item">
+            <input id="chk-wireframe" type="checkbox" />
+            <span>Wireframe Mesh Topology</span>
+          </label>
+        </div>
+
+        <button id="btn-restore-clay" class="btn-secondary full-width" type="button">
+          Restore Original Clay
+        </button>
+
+        <div class="studio-divider"></div>
+
+        <div class="studio-section">
+          <label class="toggle-item">
+            <input id="chk-manual-morph" type="checkbox" />
+            <span>Manual Morph Blender (Freeze)</span>
+          </label>
+        </div>
+
+        <div class="morph-select-grid">
+          <div class="studio-section">
+            <label class="studio-label" for="select-morph-from">From</label>
+            <select id="select-morph-from" class="studio-select"></select>
+          </div>
+          <div class="studio-section">
+            <label class="studio-label" for="select-morph-to">To</label>
+            <select id="select-morph-to" class="studio-select"></select>
+          </div>
+        </div>
+
+        <div class="studio-section">
+          <div class="slider-row">
+            <label class="studio-label" for="slider-manual-morph">Morph Blend</label>
+            <span id="manual-morph-val" class="slider-val">0%</span>
+          </div>
+          <input id="slider-manual-morph" type="range" min="0" max="1" step="0.01" value="0" />
+        </div>
+      </div>
+
+      <!-- TAB 3: OPTICS & VIDEO RECORDING -->
+      <div class="studio-tab-body is-hidden" data-tab-panel="optics">
+        <div class="studio-section">
+          <div class="slider-row">
+            <label class="studio-label" for="slider-bloom">Bloom Glow</label>
+            <span id="bloom-val" class="slider-val">1.0&times;</span>
+          </div>
+          <input id="slider-bloom" type="range" min="0" max="2" step="0.05" value="1" />
+        </div>
+
+        <div class="studio-section">
+          <div class="slider-row">
+            <label class="studio-label" for="slider-chromatic">Chromatic Aberration</label>
+            <span id="chromatic-val" class="slider-val">1.8</span>
+          </div>
+          <input id="slider-chromatic" type="range" min="0" max="8" step="0.2" value="1.8" />
+        </div>
+
+        <div class="studio-section">
+          <div class="slider-row">
+            <label class="studio-label" for="slider-dof">Lens Soft Blur (DoF)</label>
+            <span id="dof-val" class="slider-val">1.0&times;</span>
+          </div>
+          <input id="slider-dof" type="range" min="0" max="2.5" step="0.1" value="1" />
+        </div>
+
+        <div class="studio-section">
+          <div class="slider-row">
+            <label class="studio-label" for="slider-grain">35mm Film Grain</label>
+            <span id="grain-val" class="slider-val">0.028</span>
+          </div>
+          <input id="slider-grain" type="range" min="0" max="0.08" step="0.004" value="0.028" />
+        </div>
+
+        <div class="morph-select-grid">
+          <div class="studio-section">
+            <label class="studio-label" for="select-lut">Cinema Color LUT</label>
+            <select id="select-lut" class="studio-select">
+              <option value="warm" selected>Warm Cinema</option>
+              <option value="kodak">Kodak Amber</option>
+              <option value="noir">Noir Gold</option>
+              <option value="violet">Cosmic Violet</option>
+              <option value="vibrant">Vibrant Clay</option>
+            </select>
+          </div>
+          <div class="studio-section">
+            <label class="studio-label" for="select-camera-preset">Camera Lens</label>
+            <select id="select-camera-preset" class="studio-select">
+              <option value="standard" selected>Director Cut</option>
+              <option value="macro">Macro Clay Close-Up</option>
+              <option value="wide">Epic Wide Angle</option>
+              <option value="overhead">Top Crane Overhead</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="studio-section">
+          <label class="studio-label" for="select-quality">Render Scale</label>
+          <select id="select-quality" class="studio-select">
+            <option value="1">1&times; Performance</option>
+            <option value="1.5">1.5&times; Balanced</option>
+            <option value="2" selected>2&times; Ultra 4K</option>
+          </select>
+        </div>
+
+        <div class="studio-divider"></div>
+
+        <div class="studio-section">
+          <label class="studio-label">Film Poster &amp; Clip Recorder</label>
+          <button id="btn-poster-studio" class="btn-secondary full-width" type="button">
+            &#128444; Create Framed Film Poster
+          </button>
+          <button id="btn-record-clip" class="btn-primary full-width" type="button">
+            &#9679; Start Recording (R)
+          </button>
+          <p class="ai-settings-note">
+            Captures the live WebGL 3D render and procedural audio mix into a downloadable WebM movie clip.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Film Atlas & Live Telemetry Modal -->
+    <section id="atlas-modal" class="modal-overlay is-hidden" aria-label="Film Atlas and Telemetry">
+      <div class="modal-card atlas-card">
+        <div class="panel-header">
+          <div>
+            <p class="modal-kicker">LIVE TELEMETRY, AUDIO SPECTRUM &amp; SCENE DOSSIER</p>
+            <h3>The Last Thought &mdash; Film Atlas</h3>
+          </div>
+          <div class="ai-header-actions">
+            <button id="btn-export-json" class="hud-pill" type="button">Export JSON</button>
+            <button id="btn-close-atlas" class="panel-close" type="button" aria-label="Close Atlas">&times;</button>
+          </div>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="telemetry-tile">
+            <span class="tel-label">Render FPS</span>
+            <strong id="tel-fps" class="tel-val">60</strong>
+          </div>
+          <div class="telemetry-tile">
+            <span class="tel-label">Draw Calls</span>
+            <strong id="tel-calls" class="tel-val">0</strong>
+          </div>
+          <div class="telemetry-tile">
+            <span class="tel-label">Triangles</span>
+            <strong id="tel-tris" class="tel-val">0</strong>
+          </div>
+          <div class="telemetry-tile">
+            <span class="tel-label">Morph Particles</span>
+            <strong id="tel-particles" class="tel-val">18,000</strong>
+          </div>
+          <div class="telemetry-tile">
+            <span class="tel-label">Audio Chord (Hz)</span>
+            <strong id="tel-chord" class="tel-val">110 / 165 / 220</strong>
+          </div>
+        </div>
+
+        <div class="spectrum-wrap">
+          <span class="studio-label">Live Procedural Audio Spectrum</span>
+          <canvas id="atlas-spectrum" width="840" height="72"></canvas>
+        </div>
+
+        <div class="atlas-research-grid">
+          <div class="atlas-research-card">
+            <h4>Claymation &amp; &ldquo;Shooting on Twos&rdquo;</h4>
+            <p>Classic claymation holds each hand-sculpted pose across 2 cinema frames (12–15 FPS cadence), giving physical weight and tactile stop-motion charm while camera pans remain fluid.</p>
+          </div>
+          <div class="atlas-research-card">
+            <h4>Fake Subsurface Scattering (SSS)</h4>
+            <p>Real plasticine transmits warm light along thin ridges. Our custom GLSL fragment hook injects view-dependent Fresnel rim scatter + 512&times;512 thumbprint bump normals.</p>
+          </div>
+          <div class="atlas-research-card">
+            <h4>Barycentric GPU Morphing &amp; Optics</h4>
+            <p>18,000 particles sample triangle faces uniformly across every sculpture, bridging 4-pass HDR bloom, radial chromatic aberration, and peripheral depth-of-field blur under 100 draw calls.</p>
+          </div>
+        </div>
+
+        <div id="atlas-scenes-list" class="atlas-scenes-list"></div>
+      </div>
+    </section>
+
+    <!-- Storyboard Modal (All 9 Chapters Grid) -->
+    <section id="storyboard-modal" class="modal-overlay is-hidden" aria-label="Chapter Storyboard">
+      <div class="modal-card storyboard-card">
+        <div class="panel-header">
+          <div>
+            <p class="modal-kicker">STORYBOARD &amp; DIRECTOR NOTES</p>
+            <h3>Nine Acts of Clay</h3>
+          </div>
+          <button id="btn-close-storyboard" class="panel-close" type="button" aria-label="Close Storyboard">&times;</button>
+        </div>
+        <div id="storyboard-grid" class="storyboard-grid"></div>
+      </div>
+    </section>
+
+    <!-- Shortcuts / Help Modal -->
+    <section id="help-modal" class="modal-overlay is-hidden" aria-label="Keyboard Shortcuts">
+      <div class="modal-card help-card">
+        <div class="panel-header">
+          <h3>Controls &amp; Shortcuts</h3>
+          <button id="btn-close-help" class="panel-close" type="button" aria-label="Close Help">&times;</button>
+        </div>
+        <ul class="shortcuts-list">
+          <li><kbd>Space</kbd><span>Play / Pause film</span></li>
+          <li><kbd>&larr;</kbd> / <kbd>&rarr;</kbd><span>Previous / Next chapter</span></li>
+          <li><kbd>1</kbd> &ndash; <kbd>9</kbd><span>Jump directly to scene 0&ndash;8</span></li>
+          <li><kbd>A</kbd><span>Open / close AI Film Companion</span></li>
+          <li><kbd>S</kbd><span>Open / close Storyboard grid</span></li>
+          <li><kbd>I</kbd><span>Open / close Film Atlas &amp; Telemetry</span></li>
+          <li><kbd>D</kbd><span>Open / close Director&rsquo;s Studio</span></li>
+          <li><kbd>R</kbd><span>Start / stop WebM clip recording</span></li>
+          <li><kbd>P</kbd><span>Capture PNG frame snapshot</span></li>
+          <li><kbd>M</kbd><span>Mute / unmute score</span></li>
+          <li><kbd>C</kbd><span>Toggle subtitles</span></li>
+          <li><kbd>V</kbd><span>Toggle Clean Cinema mode (hide UI)</span></li>
+          <li><kbd>F</kbd><span>Toggle fullscreen</span></li>
+          <li><kbd>Mouse / Touch</kbd><span>Hover or click clay to ripple &bull; Drag to orbit &bull; Wheel to scrub</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Snapshot Toast Feedback -->
+    <div id="toast-banner" class="toast-banner is-hidden" role="status" aria-live="polite"></div>
+
+    <!-- Chapter Header & Poetic Narration Overlay -->
+    <main id="narrative-overlay" class="narrative-overlay is-hidden">
+      <div id="chapter-badge" class="chapter-badge">
+        <span id="chapter-number">OPENING SHOT</span>
+        <span class="chapter-divider">&mdash;</span>
+        <span id="chapter-name">The Sphere in the Void</span>
+      </div>
+
+      <div id="subtitle-box" class="subtitle-box">
+        <p id="subtitle-text" class="subtitle-text"></p>
+      </div>
+    </main>
+
+    <!-- Ending Message & Reflection Card -->
+    <section id="ending-overlay" class="ending-overlay is-hidden" aria-label="Ending Message">
+      <div class="ending-card">
+        <p class="ending-quote">
+          &ldquo;Life constantly changes shape, but every experience leaves a mark on the universe.&rdquo;
+        </p>
+        <p class="ending-credit">THE LAST THOUGHT &bull; FIN</p>
+        <div class="ending-actions">
+          <button id="btn-replay" class="btn-primary" type="button">&#8635; Watch Again</button>
+          <button id="btn-ending-poster" class="btn-secondary" type="button">&#128444; Download Poster</button>
+          <button id="btn-explore-star" class="btn-secondary" type="button">Linger in Space</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clean Cinema Exit Pill (visible only when UI is hidden) -->
+    <button id="btn-exit-clean" class="exit-clean-pill is-hidden" type="button" title="Show HUD (V)">
+      Show Controls (V)
+    </button>
+
+    <!-- Semantic Accessibility & Search Indexing Film Synopsis -->
+    <article class="sr-only" aria-label="Full Film Synopsis and Transcript">
+      <h1>The Last Thought — Interactive 3D Claymation Short Film</h1>
+      <p>
+        In complete darkness, a single sphere of clay floats in the void and transforms through
+        human consciousness (Birth of an Idea), Childhood Dreams (toy airplane), Learning (ancient
+        clay book), Time (spinning clay clock across changing seasons), Love (beating clay heart),
+        Ambition (futuristic clay metropolis), and Impermanence (dissolving back to a single point)
+        before rising into deep space as a brilliant star.
+      </p>
+      <blockquote>
+        Life constantly changes shape, but every experience leaves a mark on the universe.
+      </blockquote>
+    </article>
+
+    <!-- Bottom Cinema Timeline & Chapter Scrubber -->
+    <footer id="bottom-hud" class="bottom-hud is-hidden">
+      <div class="playback-controls">
+        <button id="btn-prev" class="icon-btn" type="button" title="Previous Chapter (Left Arrow)" aria-label="Previous Chapter">
+          &#9198;
+        </button>
+        <button id="btn-play-pause" class="icon-btn play-btn" type="button" title="Play / Pause (Space)" aria-label="Play or Pause">
+          &#10074;&#10074;
+        </button>
+        <button id="btn-next" class="icon-btn" type="button" title="Next Chapter (Right Arrow)" aria-label="Next Chapter">
+          &#9197;
+        </button>
+        <button id="btn-loop-scene" class="icon-btn" type="button" title="Loop Current Scene (L)" aria-label="Loop Current Scene">
+          &#128257;
+        </button>
+      </div>
+
+      <div class="timeline-wrapper">
+        <div id="chapter-markers" class="chapter-markers" role="tablist" aria-label="Film Chapters"></div>
+        <div id="timeline-track" class="timeline-track" role="slider" aria-label="Film Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div id="timeline-fill" class="timeline-fill"></div>
+          <div id="timeline-thumb" class="timeline-thumb"></div>
+        </div>
+      </div>
+
+      <div class="timecode-display">
+        <span id="time-current">00:00</span>
+        <span class="time-sep">/</span>
+        <span id="time-total">01:36</span>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
